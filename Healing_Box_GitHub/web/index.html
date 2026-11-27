@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';">
+  <!-- TODO(security): When serving over HTTP/HTTPS, configure server headers: Content-Security-Policy: frame-ancestors 'none'; X-Frame-Options: DENY; X-Content-Type-Options: nosniff; Permissions-Policy: camera=(), microphone=(), geolocation=() -->
+  <title>Healing Box — Đồng Hồ &amp; Game Gấu Trúc Swinburne</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script src="game.js" defer></script>
+  <script src="esp32-bridge.js" defer></script>
+</head>
+
+<body data-theme="panda" data-show-date="true" data-grid="on" data-mode="clock">
+  <!-- Subtle pixel matrix overlay -->
+  <div class="pixel-grid-overlay" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       CLOCK MODE VIEW
+       ===================================================================== -->
+  <header id="statusHeader" class="ui-chrome clock-only" aria-label="Trạng thái giao diện">
+    <div class="pixel-box brand-box">
+      <span class="pixel-led" aria-hidden="true"></span>
+      <span class="brand-name">HEALING BOX // PIXEL</span>
+      <span class="tz-tag">[VN GMT+7]</span>
+    </div>
+
+    <div class="pixel-box idle-box" title="Các nút tự động ẩn sau 5 giây không thao tác">
+      <span id="idleCountdownText" class="idle-text">ẨN SAU 5.0S</span>
+      <canvas id="idlePixelBar" class="idle-pixel-canvas" width="80" height="10" aria-hidden="true"></canvas>
+    </div>
+  </header>
+
+  <main id="clockScreen" class="clock-screen clock-only" aria-label="Màn hình đồng hồ Gấu Trúc Pixel">
+    <div class="face-stage">
+      <!-- Pixel Art Pair of Giant Panda Eyes -->
+      <div class="panda-pixel-wrap">
+        <canvas id="pandaCanvas" class="pixel-canvas panda-canvas" width="576" height="264" role="img"
+          aria-label="Cặp mắt gấu trúc đồ họa pixel chuyển động qua lại"></canvas>
+      </div>
+
+      <!-- Pixel Art Digital Clock (Hours : Minutes : Seconds) -->
+      <section class="clock-readout" aria-label="Đồng hồ giờ Việt Nam">
+        <div class="clock-canvas-row">
+          <canvas id="clockCanvas" class="pixel-canvas clock-canvas" width="504" height="112" role="img"
+            aria-label="Giờ phút giây hiện tại theo giờ Việt Nam"></canvas>
+          <span id="periodBadge" class="pixel-period is-hidden">SA</span>
+        </div>
+
+        <p id="srTimeText" class="sr-only">00:00:00</p>
+
+        <div class="unit-labels" aria-hidden="true">
+          <span class="unit-item">GIỜ</span>
+          <span class="unit-spacer"></span>
+          <span class="unit-item">PHÚT</span>
+          <span class="unit-spacer"></span>
+          <span class="unit-item">GIÂY</span>
+        </div>
+
+        <p id="dateText" class="date-line">ĐANG ĐỒNG BỘ GIỜ VIỆT NAM...</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Bottom Control Stack: Clock Menu Bar + BIG Red Game Mode Button right underneath -->
+  <div id="bottomMenuStack" class="bottom-menu-stack ui-chrome clock-only">
+    <nav id="controlMenu" class="control-menu" aria-label="Bảng điều khiển đồng hồ pixel">
+      <div class="menu-group" role="group" aria-label="Chủ đề màu pixel">
+        <button type="button" class="pixel-btn is-active" data-action="theme" data-value="panda">
+          GẤU TRÚC
+        </button>
+        <button type="button" class="pixel-btn" data-action="theme" data-value="oled">
+          OLED ĐÊM
+        </button>
+        <button type="button" class="pixel-btn" data-action="theme" data-value="gameboy">
+          RETRO XANH
+        </button>
+      </div>
+
+      <div class="menu-group" role="group" aria-label="Tùy chỉnh hiển thị">
+        <button type="button" class="pixel-btn is-active" data-action="motion" id="btnMotion">
+          MẮT: QUA LẠI
+        </button>
+        <button type="button" class="pixel-btn" data-action="toggle-format" id="btnFormat">
+          24H
+        </button>
+        <button type="button" class="pixel-btn is-active" data-action="toggle-date" id="btnDate">
+          NGÀY
+        </button>
+        <button type="button" class="pixel-btn is-active" data-action="toggle-grid" id="btnGrid">
+          LƯỚI PIXEL
+        </button>
+      </div>
+
+      <div class="menu-group" role="group" aria-label="Chế độ màn hình">
+        <button type="button" class="pixel-btn" data-action="fullscreen" id="btnFullscreen">
+          TOÀN MÀN
+        </button>
+        <button type="button" class="pixel-btn pixel-btn-hide" data-action="hide-now" id="btnHideNow">
+          ẨN NÚT
+        </button>
+      </div>
+    </nav>
+
+    <!-- Big Prominent Red Game Mode Button directly below the menu bar -->
+    <button type="button" id="btnOpenGame" class="big-game-btn"
+      aria-label="Mở chế độ game Gấu Trúc Swinburne vượt 4 Term">
+      <span class="game-btn-badge">SWIN</span>
+      <span class="game-btn-title">▶ CHẾ ĐỘ GAME: VƯỢT 4 TERM &amp; PHANG DEADLINE</span>
+      <span class="game-btn-tag">2D PIXEL</span>
+    </button>
+  </div>
+
+  <!-- =====================================================================
+       2D PIXEL GAME MODE VIEW (4 TERMS x 5 SUBJECTS CLASSROOM BRAWLER)
+       ===================================================================== -->
+  <section id="gameView" class="game-view game-only" aria-label="Chế độ Game 2D Pixel Lớp Học Swinburne">
+    <!-- Top Pixel Game HUD -->
+    <header class="game-hud">
+      <div class="hud-group">
+        <div class="hud-stat">
+          <span class="hud-label">HỌC KỲ / MÔN</span>
+          <span id="hudStageInfo" class="hud-value hud-stage">TERM 1 • MÔN 1</span>
+        </div>
+
+        <div class="hud-stat">
+          <span class="hud-label">MÁU SINH VIÊN</span>
+          <span id="hudHearts" class="hud-value hud-hearts">♥♥♥</span>
+        </div>
+
+        <div class="hud-stat">
+          <span class="hud-label">TRẠNG THÁI GẤU</span>
+          <span id="hudSizeTier" class="hud-value hud-tier">SINH VIÊN (NÉ QUÁI)</span>
+        </div>
+
+        <div class="hud-stat">
+          <span class="hud-label">ĐỒ ĂN &amp; HEALING</span>
+          <span id="hudFoodProgress" class="hud-value">0 / 8</span>
+        </div>
+
+        <div class="hud-stat">
+          <span class="hud-label">MỤC TIÊU CÒN</span>
+          <span id="hudMonstersLeft" class="hud-value hud-danger">6</span>
+        </div>
+
+        <div class="hud-stat">
+          <span class="hud-label">ĐIỂM TÍCH LŨY</span>
+          <span id="hudScore" class="hud-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <span id="hudMiniClock" class="hud-mini-clock">VN 00:00</span>
+        <span class="hud-key-tip">[ESC] MENU TERM</span>
+      </div>
+    </header>
+
+    <!-- Pixel 2D Classroom Arena Stage -->
+    <div class="game-arena-wrap">
+      <canvas id="gameCanvas" class="pixel-canvas game-canvas" width="480" height="270" role="img"
+        aria-label="Lớp học Swinburne với bàn ghế vật cản, Gấu Trúc cơ bắp cầm laptop quật quái vật Deadline"></canvas>
+
+      <!-- 1. TERM (1-4) & SUBJECT (1-5) SELECTOR SCREEN -->
+      <div id="termSelectOverlay" class="game-overlay">
+        <div class="term-selector-panel">
+          <div class="selector-header">
+            <span class="modal-badge">ĐẠI HỌC SWINBURNE // LỘ TRÌNH 4 TERM</span>
+            <h1 class="selector-title">CHỌN TERM &amp; MÀN CHƠI</h1>
+            <p class="selector-subtitle">
+              Lách qua bàn ghế lớp học, gom Trà Sữa 🧋 • Đồ Ăn Vặt 🍟 • Đồng Hồ Healing ⏱️ để hóa <strong>GẤU TRÚC CƠ
+                BẮP</strong> cầm Laptop quật bay Deadline! Màn 5 mỗi Term là <strong>THI CUỐI KÌ (ĐÁNH BOSS)</strong>!
+            </p>
+          </div>
+
+          <!-- 4 TERM CARDS (PHẦN 1 -> PHẦN 4) -->
+          <div id="termTabsContainer" class="term-tabs-grid" role="tablist" aria-label="Chọn 1 trong 4 Term"></div>
+
+          <!-- 5 STAGES IN THE SELECTED TERM -->
+          <div class="subjects-section">
+            <p id="selectedTermHeading" class="subjects-heading">TERM 1 — CHỌN MÀN:</p>
+            <div id="subjectCardsContainer" class="subject-cards-grid"></div>
+          </div>
+
+          <div class="selector-footer">
+            <span class="controls-hint">[▲ ▼ ◀ ▶] Di chuyển chọn Term / Môn • [ENTER] Xác nhận vào màn • [ESC] Về đồng
+              hồ</span>
+            <div id="btnSelectorBackClock" class="pixel-btn kb-only-item" tabindex="-1">✕ QUAY VỀ ĐỒNG HỒ</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. WIN / LOSE RESULT MODAL OVERLAY -->
+      <div id="gameOverlay" class="game-overlay is-hidden">
+        <div class="game-modal">
+          <p id="modalBadge" class="modal-badge">KẾT QUẢ MÔN HỌC</p>
+          <h2 id="modalTitle" class="modal-title">QUA MÔN XUẤT SẮC!</h2>
+          <p id="modalDesc" class="modal-desc"></p>
+
+          <div class="modal-buttons">
+            <div id="btnStartMatch" class="big-game-btn modal-primary-btn kb-only-item">
+              ▶ HỌC LẠI MÔN NÀY
+            </div>
+            <div id="btnModalPickTerm" class="pixel-btn game-top-btn kb-only-item">
+              📚 CHỌN TERM / MÔN
+            </div>
+            <div id="btnModalBackClock" class="pixel-btn kb-only-item">
+              ✕ VỀ ĐỒNG HỒ
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+</body>
+
+</html>
