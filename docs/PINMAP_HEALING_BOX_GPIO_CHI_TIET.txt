@@ -1,0 +1,56 @@
+PIN MAP GPIO CHI TIET - HEALING BOX - ESP32-S3 DEVKITC-1 N16R8
+==============================================================
+GPIO  | THIET BI              | CHUC NANG CU THE                            | TRANG THAI
+------+----------------------+---------------------------------------------+------------------
+GPIO0 | ESP32-S3             | BOOT - vao che do nap firmware              | MAC DINH
+GPIO1 | Joystick COM-09032   | H / H2 - doc truc X bang ADC                | XAC NHAN SCHEMATIC
+GPIO2 | Joystick COM-09032   | V / V2 - doc truc Y bang ADC                | XAC NHAN SCHEMATIC
+GPIO3 | --                   | Chua phan bo                                | CHUA GAN
+GPIO4 | Micro I2S           | BCLK - xung dong ho am thanh                | DU KIEN
+GPIO5 | Micro I2S           | WS - chon kenh am thanh                     | DU KIEN
+GPIO6 | Micro I2S           | DATA - nhan du lieu am thanh                | DU KIEN
+GPIO7 | TFT ILI9341         | BL - dieu khien den nen                     | THEO PINMAP
+GPIO8 | TFT ILI9341         | RST - reset man hinh                        | THEO PINMAP
+GPIO9 | TFT ILI9341         | DC - chon du lieu/lenh                      | THEO PINMAP
+GPIO10| TFT ILI9341         | CS - chip select SPI                        | THEO PINMAP
+GPIO11| TFT ILI9341         | MOSI / DIN - du lieu SPI ra man hinh        | THEO PINMAP
+GPIO12| TFT ILI9341         | SCK / CLK - xung dong ho SPI                | THEO PINMAP
+GPIO13| --                   | Chua phan bo                                | CHUA GAN
+GPIO14| --                   | Chua phan bo                                | CHUA GAN
+GPIO15| Nut ENTER            | Doc trang thai nhan nut                     | XAC NHAN SCHEMATIC
+GPIO16| MAX98357A            | BCLK - xung dong ho I2S                     | DU KIEN
+GPIO17| MAX98357A            | LRCLK / LRC - chon kenh I2S                 | DU KIEN
+GPIO18| MAX98357A            | DIN - du lieu am thanh I2S                  | DU KIEN
+GPIO19| USB-C                | USB D-                                      | THEO PINMAP
+GPIO20| USB-C                | USB D+                                      | THEO PINMAP
+GPIO21| LED trang thai       | Dieu khien LED bao trang thai              | DU KIEN
+GPIO35| --                   | Chua phan bo; luu y Octal PSRAM N16R8     | CHUA GAN
+GPIO36| --                   | Chua phan bo; luu y Octal PSRAM N16R8     | CHUA GAN
+GPIO37| --                   | Chua phan bo; luu y Octal PSRAM N16R8     | CHUA GAN
+GPIO38| --                   | Chua phan bo                                | CHUA GAN
+GPIO39| --                   | Chua phan bo                                | CHUA GAN
+GPIO40| --                   | Chua phan bo                                | CHUA GAN
+GPIO41| Joystick COM-09032   | SEL+ / B1A - doc nut nhan joystick         | XAC NHAN SCHEMATIC
+GPIO42| --                   | Chua phan bo                                | CHUA GAN
+GPIO43| ESP32-S3             | UART0 TX - truyen du lieu noi tiep         | CHUC NANG MAC DINH
+GPIO44| ESP32-S3             | UART0 RX - nhan du lieu noi tiep           | CHUC NANG MAC DINH
+GPIO45| --                   | Strapping pin; chua phan bo                | CHUA GAN
+GPIO46| --                   | Strapping pin / input-only; chua phan bo   | CHUA GAN
+GPIO47| --                   | Chua phan bo                                | CHUA GAN
+GPIO48| --                   | Chua phan bo                                | CHUA GAN
+
+KET NOI NGUON / TIN HIEU KHONG PHAI GPIO
+---------------------------------------
+3V3  -> TFT VCC; Joystick H1/H+ va V1/V+
+GND  -> TFT GND; Joystick H3/H- va V3/V-; SEL-/B2A
+RST/EN -> Nut RESET
+
+GHI CHU TRANG THAI
+------------------
+XAC NHAN SCHEMATIC: Da nhin thay ro trong anh schematic Altium.
+THEO PINMAP: Da duoc neu trong pinmap truoc, chua doi chieu toan bo netlist Altium.
+DU KIEN: Phuong an phan bo, chua xac minh la da noi tren PCB.
+CHUA GAN: Chua co bang chung dang su dung cho ngoai vi.
+
+Khong tu dong gan BAT_ADC va MODE1 vao GPIO1 hay GPIO41: cac net nay khong duoc
+xac nhan trong anh schematic, va hai chan nay da dung cho joystick.
